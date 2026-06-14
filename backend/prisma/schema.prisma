@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id        String   @id @default(uuid())
+  document  String   @unique
+  ownerName String
+  email     String   @unique
+  password  String
+  balance   Int      @default(0)
+  createdAt DateTime @default(now())
+
+  transactionsSent     Transaction[] @relation("sender")
+  transactionsReceived Transaction[] @relation("receiver")
+}
+
+model Transaction {
+  id         String   @id @default(uuid())
+  type       String
+  amount     Int
+  senderId   String?
+  receiverId String?
+  createdAt  DateTime @default(now())
+
+  sender   Account? @relation("sender", fields: [senderId], references: [id])
+  receiver Account? @relation("receiver", fields: [receiverId], references: [id])
+}
